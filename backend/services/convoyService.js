@@ -9,8 +9,8 @@ const { PARTICIPANTS_ROOM } = require('../utils/constants');
 const PROXIMITY_JOIN_METERS = Number(process.env.CONVOY_PROXIMITY_METERS || 30);
 const PROXIMITY_SEPARATE_METERS = Number(process.env.CONVOY_HYSTERESIS_METERS || 40);
 const STABILITY_WINDOW_MS = Number(process.env.CONVOY_STABLE_MS || 5000);
-const MAX_CONVOY_ACCURACY_METERS = 35;
-const STALE_GPS_MS = 30000;
+const MAX_CONVOY_ACCURACY_METERS = Number(process.env.CONVOY_MAX_ACCURACY_METERS || 250);
+const STALE_GPS_MS = 60000;
 
 // In-memory state for active convoys and pair stability tracking
 const activeConvoys = new Map(); // convoyId -> ConvoyObject

@@ -32,7 +32,7 @@ import Map2DFallback from '../components/map/Map2DFallback';
 import MapBeacon3D from '../components/three/MapBeacon3D';
 import ConvoyPanel from '../components/map/ConvoyPanel';
 
-const WEAK_GPS_ACCURACY_METERS = 60;
+const WEAK_GPS_ACCURACY_METERS = 80;
 const MIN_EMIT_INTERVAL_MS = 3500;
 const MIN_MOVE_METERS = 12;
 
@@ -294,6 +294,21 @@ export default function LiveMapPage() {
       }
     };
   }, []);
+
+  // Keep stationary GPS sessions alive so friends waiting together don't appear stale
+  useEffect(() => {
+    if (!sharing || !myCoords) return undefined;
+    const heartbeat = setInterval(() => {
+      if (Date.now() - lastEmitRef.current.time >= 15000) {
+        emitLocation({
+          latitude: myCoords.latitude,
+          longitude: myCoords.longitude,
+          accuracy: myCoords.accuracy,
+        });
+      }
+    }, 5000);
+    return () => clearInterval(heartbeat);
+  }, [sharing, myCoords]);
 
   const emitLocation = useCallback((coords) => {
     const { latitude, longitude, accuracy } = coords;
@@ -562,7 +577,7 @@ export default function LiveMapPage() {
         <div className="rounded-xl border border-amber-400/40 bg-amber-500/15 px-4 py-3 text-xs text-amber-200 flex items-center gap-2.5">
           <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
           <span>
-            Weak GPS signal detected (±{myAccuracy}m accuracy). Convoy grouping pauses above ±35m
+            Weak GPS signal detected (±{myAccuracy}m accuracy). Convoy grouping pauses above ±250m
             to prevent false groups.
           </span>
         </div>
