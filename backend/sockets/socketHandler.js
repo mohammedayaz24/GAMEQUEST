@@ -16,32 +16,35 @@ const disconnectTimers = new Map();
 async function verifySocketIdentity(auth = {}) {
   const { playerId, sessionToken, adminSecret } = auth;
 
-  if (isValidAdminSecret(adminSecret)) {
-    return { role: 'admin', playerId: null };
-  }
+  const isAdmin = isValidAdminSecret(adminSecret);
+  let player = null;
 
   if (playerId && sessionToken) {
-    const player = await Player.findOne({ playerId }).select('+sessionToken');
-    if (player && safeTokenCompare(sessionToken, player.sessionToken)) {
-      return { role: 'player', player };
+    const found = await Player.findOne({ playerId }).select('+sessionToken');
+    if (found && safeTokenCompare(sessionToken, found.sessionToken)) {
+      player = found;
     }
   }
 
-  return { role: 'guest', player: null };
+  if (player) {
+    return { role: 'player', isAdmin, player };
+  }
+  if (isAdmin) {
+    return { role: 'admin', isAdmin: true, player: null };
+  }
+  return { role: 'guest', isAdmin: false, player: null };
 }
 
 async function attachSocketIdentity(io, socket, auth) {
   const identity = await verifySocketIdentity(auth);
+  socket.data.isAdmin = identity.isAdmin;
 
-  if (identity.role === 'admin') {
-    socket.data.role = 'admin';
+  if (identity.isAdmin) {
     socket.join(PARTICIPANTS_ROOM);
     socket.join(ADMIN_ROOM);
-    socket.emit('socket:authenticated', { role: 'admin' });
-    return identity;
   }
 
-  if (identity.role === 'player' && identity.player) {
+  if (identity.player) {
     const { player } = identity;
     socket.data.role = 'player';
     socket.data.playerId = player.playerId;
@@ -68,30 +71,39 @@ async function attachSocketIdentity(io, socket, auth) {
 
     socket.emit('socket:authenticated', {
       role: 'player',
+      isAdmin: identity.isAdmin,
       playerId: player.playerId,
     });
     return identity;
   }
 
+  if (identity.isAdmin) {
+    socket.data.role = 'admin';
+    socket.emit('socket:authenticated', { role: 'admin', isAdmin: true });
+    return identity;
+  }
+
   socket.data.role = 'guest';
-  socket.emit('socket:authenticated', { role: 'guest' });
+  socket.emit('socket:authenticated', { role: 'guest', isAdmin: false });
   return identity;
 }
 
 function registerSocketHandlers(io) {
-  io.on('connection', async (socket) => {
-    try {
-      await attachSocketIdentity(io, socket, socket.handshake?.auth || {});
-    } catch (error) {
-      console.error('[Socket] Auth error on connection:', error.message);
-    }
+  io.on('connection', (socket) => {
+    let authPromise = attachSocketIdentity(io, socket, socket.handshake?.auth || {}).catch(
+      (error) => {
+        console.error('[Socket] Auth error on connection:', error.message);
+        return { role: 'guest', isAdmin: false, player: null };
+      }
+    );
 
     // Allows an already-open tab to upgrade into event:participants right after registration or admin login
     socket.on('event:authenticate', async (authPayload, ack) => {
       try {
-        const identity = await attachSocketIdentity(io, socket, authPayload || {});
+        authPromise = attachSocketIdentity(io, socket, authPayload || {});
+        const identity = await authPromise;
         if (typeof ack === 'function') {
-          ack({ ok: identity.role !== 'guest', role: identity.role });
+          ack({ ok: identity.role !== 'guest', role: identity.role, isAdmin: identity.isAdmin });
         }
       } catch (error) {
         if (typeof ack === 'function') {
@@ -102,6 +114,7 @@ function registerSocketHandlers(io) {
 
     socket.on('location:update', async (coords, ack) => {
       try {
+        await authPromise;
         if (socket.data?.role !== 'player' || !socket.data?.playerId) {
           if (typeof ack === 'function') ack({ ok: false, message: 'Unauthorized location emit.' });
           return;
@@ -121,6 +134,7 @@ function registerSocketHandlers(io) {
 
     socket.on('location:stop', async (ack) => {
       try {
+        await authPromise;
         if (socket.data?.role !== 'player' || !socket.data?.playerId) {
           if (typeof ack === 'function') ack({ ok: false, message: 'Unauthorized.' });
           return;

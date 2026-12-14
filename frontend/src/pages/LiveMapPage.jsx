@@ -17,7 +17,7 @@ import {
   Users,
 } from 'lucide-react';
 import api from '../services/api';
-import { getSocket } from '../services/socket';
+import { authenticateSocket, getSocket } from '../services/socket';
 import { useEvent } from '../context/EventContext';
 import { usePlayer } from '../context/PlayerContext';
 import { getCharacterById } from '../data/characters';
@@ -316,8 +316,17 @@ export default function LiveMapPage() {
     const socket = getSocket();
     if (socket.connected) {
       socket.emit('location:update', payload, (ack) => {
-        if (ack && !ack.ok && ack.message) {
-          setGpsError(ack.message);
+        if (ack && !ack.ok) {
+          if (ack.message === 'Unauthorized location emit.') {
+            // Re-authenticate socket and fall back to REST so GPS updates never drop
+            authenticateSocket();
+            api.post('/locations/update', payload).catch((err) => {
+              const msg = err?.response?.data?.message;
+              if (msg) setGpsError(msg);
+            });
+            return;
+          }
+          if (ack.message) setGpsError(ack.message);
         } else if (ack?.accuracyRejected) {
           setGpsError(
             'You appear near Periyar Park, but GPS accuracy is too coarse to verify arrival yet.'

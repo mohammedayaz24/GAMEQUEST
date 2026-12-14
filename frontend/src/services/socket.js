@@ -40,11 +40,11 @@ export function getSocket() {
 
 export function authenticateSocket(customAuth) {
   const socket = getSocket();
-  const payload = customAuth || readSocketAuth();
+  const payload = { ...readSocketAuth(), ...(customAuth || {}) };
   if (socket.connected) {
     socket.emit('event:authenticate', payload);
   } else {
-    socket.auth = payload;
+    socket.auth = (cb) => cb({ ...readSocketAuth(), ...(customAuth || {}) });
     socket.connect();
   }
 }
