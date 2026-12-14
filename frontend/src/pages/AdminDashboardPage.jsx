@@ -6,6 +6,7 @@ import {
   Download,
   Edit3,
   KeyRound,
+  Link2,
   LogOut,
   MapPin,
   Pause,
@@ -229,6 +230,27 @@ export default function AdminDashboardPage() {
       fetchAdminData();
     } catch (err) {
       showToast(err?.response?.data?.message || 'Failed to update arrival record.');
+    }
+  }
+
+  async function handleCopyRecoveryLink(playerId, name) {
+    try {
+      const res = await api.post(
+        `/admin/players/${playerId}/recovery`,
+        {},
+        { headers: adminHeaders() }
+      );
+      const url = `${window.location.origin}/profile#restore=${encodeURIComponent(
+        `${res.data.playerId}.${res.data.sessionToken}`
+      )}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast(`Recovery link copied for ${name}! Send it to restore their pass.`);
+      } catch {
+        window.prompt(`Copy recovery link for ${name}:`, url);
+      }
+    } catch (err) {
+      showToast(err?.response?.data?.message || 'Failed to generate recovery link.');
     }
   }
 
@@ -594,6 +616,16 @@ export default function AdminDashboardPage() {
                         Mark Arrived
                       </button>
                     )}
+
+                    <button
+                      type="button"
+                      onClick={() => handleCopyRecoveryLink(p.playerId, p.name)}
+                      className="game-btn-secondary py-1.5 px-3 text-xs"
+                      title="Copy one-tap pass restore link for this player"
+                    >
+                      <Link2 className="h-3.5 w-3.5 text-sky-400" />
+                      Pass Link
+                    </button>
 
                     <button
                       type="button"

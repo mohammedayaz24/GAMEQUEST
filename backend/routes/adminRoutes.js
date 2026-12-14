@@ -6,6 +6,7 @@ const {
   getAdminOverview,
   updatePlayerRecord,
   deletePlayerRecord,
+  getPlayerRecoveryCredentials,
   updateChipsCollection,
   listAllOrders,
   adminUpdateOrder,
@@ -32,6 +33,7 @@ router.use(requireAdmin);
 
 router.get('/overview', getAdminOverview);
 router.patch('/players/:playerId/arrival', updatePlayerRecord);
+router.post('/players/:playerId/recovery', getPlayerRecoveryCredentials);
 router.delete('/players/:playerId', deletePlayerRecord);
 router.patch('/chips/:playerId', updateChipsCollection);
 

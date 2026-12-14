@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Clock,
   Cookie,
+  Link2,
   MapPin,
   Radio,
   Sparkles,
@@ -78,6 +79,19 @@ export default function ProfilePage() {
     }
   }
 
+  async function handleCopyPassLink() {
+    if (!player?.playerId || !player?.sessionToken) return;
+    const url = `${window.location.origin}/profile#restore=${encodeURIComponent(
+      `${player.playerId}.${player.sessionToken}`
+    )}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setFeedback('Pass recovery link copied! Open it on any browser (e.g., Chrome) to restore your player.');
+    } catch {
+      setFeedback(`Save this Pass Link: ${url}`);
+    }
+  }
+
   return (
     <div className="mx-auto max-w-4xl px-4 sm:px-6 pt-6 sm:pt-10 space-y-6">
       {/* Player Pass Card */}
@@ -115,6 +129,15 @@ export default function ProfilePage() {
                 {updating ? 'Updating...' : isReady ? 'Set Not Ready' : 'Ready for Quest'}
               </button>
             )}
+            <button
+              type="button"
+              onClick={handleCopyPassLink}
+              className="game-btn-secondary px-3.5"
+              title="Copy link to restore this player on another browser or phone"
+            >
+              <Link2 className="h-4 w-4 text-sky-400" />
+              Copy Pass Link
+            </button>
             <button
               type="button"
               onClick={refreshPlayer}
@@ -213,7 +236,20 @@ export default function ProfilePage() {
         <div className="grid gap-3 sm:grid-cols-2">
           {BADGE_CATALOG.map((badge) => {
             const unlockedRecord = achievements.find((a) => a.achievementType === badge.type);
-            return (
+            async function handleCopyPassLink() {
+    if (!player?.playerId || !player?.sessionToken) return;
+    const url = `${window.location.origin}/profile#restore=${encodeURIComponent(
+      `${player.playerId}.${player.sessionToken}`
+    )}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setFeedback('Pass recovery link copied! Open it on any browser (e.g., Chrome) to restore your player.');
+    } catch {
+      setFeedback(`Save this Pass Link: ${url}`);
+    }
+  }
+
+  return (
               <AchievementBadge
                 key={badge.type}
                 badge={badge}

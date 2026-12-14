@@ -5,7 +5,29 @@ import { authenticateSocket } from '../services/socket';
 const STORAGE_KEY = 'chips_quest_player';
 const PlayerContext = createContext(null);
 
+function extractHashRestoreCredentials() {
+  try {
+    const hash = window.location.hash || '';
+    if (!hash.startsWith('#restore=')) return null;
+    const raw = decodeURIComponent(hash.slice('#restore='.length)).trim();
+    const dotIdx = raw.indexOf('.');
+    if (dotIdx <= 0) return null;
+    const playerId = raw.slice(0, dotIdx).trim();
+    const sessionToken = raw.slice(dotIdx + 1).trim();
+    if (!playerId || !sessionToken) return null;
+
+    const restored = { playerId, sessionToken };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(restored));
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    return restored;
+  } catch {
+    return null;
+  }
+}
+
 function loadStoredPlayer() {
+  const fromHash = extractHashRestoreCredentials();
+  if (fromHash) return fromHash;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     return raw ? JSON.parse(raw) : null;

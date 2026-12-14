@@ -451,11 +451,29 @@ async function resetEventData(req, res) {
   }
 }
 
+async function getPlayerRecoveryCredentials(req, res) {
+  try {
+    const { playerId } = req.params;
+    const player = await Player.findOne({ playerId }).select('+sessionToken');
+    if (!player) {
+      return res.status(404).json({ message: 'Player not found.' });
+    }
+    return res.json({
+      playerId: player.playerId,
+      name: player.name,
+      sessionToken: player.sessionToken,
+    });
+  } catch (error) {
+    return res.status(500).json({ message: 'Failed to load recovery credentials.' });
+  }
+}
+
 module.exports = {
   verifyAdmin,
   getAdminOverview,
   updatePlayerRecord,
   deletePlayerRecord,
+  getPlayerRecoveryCredentials,
   updateChipsCollection,
   listAllOrders,
   adminUpdateOrder,

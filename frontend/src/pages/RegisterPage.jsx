@@ -260,9 +260,17 @@ export default function RegisterPage() {
             </div>
 
             {error && (
-              <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-200 flex items-start gap-2">
-                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-400" />
-                <span>{error}</span>
+              <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-200 space-y-1.5">
+                <div className="flex items-start gap-2">
+                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-400" />
+                  <span>{error}</span>
+                </div>
+                {error.toLowerCase().includes('already registered') && (
+                  <p className="text-[11px] text-amber-200/90 pl-6">
+                    Switched browsers or cleared data? Open your saved Pass Link, or ask the
+                    organizer to copy your Pass Link from the Admin Dashboard.
+                  </p>
+                )}
               </div>
             )}
 
