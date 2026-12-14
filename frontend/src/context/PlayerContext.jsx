@@ -83,6 +83,15 @@ export function PlayerProvider({ children }) {
 
   useEffect(() => {
     refreshPlayer();
+    const onHashChange = () => {
+      const restored = extractHashRestoreCredentials();
+      if (restored) {
+        setPlayerState(restored);
+        refreshPlayer();
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
   }, [refreshPlayer]);
 
   return (

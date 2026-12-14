@@ -73,6 +73,7 @@ export default function AdminDashboardPage() {
   const [toast, setToast] = useState('');
 
   const [playerSearch, setPlayerSearch] = useState('');
+  const [recoveryInfo, setRecoveryInfo] = useState(null);
   const [orderSearch, setOrderSearch] = useState('');
   const [editingOrder, setEditingOrder] = useState(null);
   const [geofenceInput, setGeofenceInput] = useState('120');
@@ -243,11 +244,12 @@ export default function AdminDashboardPage() {
       const url = `${window.location.origin}/profile#restore=${encodeURIComponent(
         `${res.data.playerId}.${res.data.sessionToken}`
       )}`;
+      setRecoveryInfo({ playerId: res.data.playerId, name, url });
       try {
         await navigator.clipboard.writeText(url);
-        showToast(`Recovery link copied for ${name}! Send it to restore their pass.`);
+        showToast(`Recovery link copied for ${name}!`);
       } catch {
-        window.prompt(`Copy recovery link for ${name}:`, url);
+        showToast(`Recovery link ready for ${name} below.`);
       }
     } catch (err) {
       showToast(err?.response?.data?.message || 'Failed to generate recovery link.');
@@ -571,6 +573,45 @@ export default function AdminDashboardPage() {
               className="w-full rounded-xl border border-white/15 bg-black/35 pl-9 pr-3 py-2 text-xs text-white focus:border-amber-400 focus:outline-none"
             />
           </div>
+
+          {recoveryInfo && (
+            <div className="game-panel p-4 border-sky-400/40 bg-sky-500/10 space-y-2 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-bold text-sky-200">
+                  Pass Recovery Link for {recoveryInfo.name} ({recoveryInfo.playerId})
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setRecoveryInfo(null)}
+                  className="text-slate-400 hover:text-white"
+                >
+                  Close
+                </button>
+              </div>
+              <input
+                type="text"
+                readOnly
+                value={recoveryInfo.url}
+                onFocus={(e) => e.target.select()}
+                className="w-full rounded-lg border border-white/15 bg-black/40 px-3 py-2 font-mono text-[11px] text-amber-200"
+              />
+              <div className="flex flex-wrap gap-2">
+                <a
+                  href={recoveryInfo.url}
+                  className="game-btn-primary py-1.5 px-3 text-xs"
+                >
+                  Open & Restore on This Browser
+                </a>
+                <button
+                  type="button"
+                  onClick={() => navigator.clipboard?.writeText(recoveryInfo.url)}
+                  className="game-btn-secondary py-1.5 px-3 text-xs"
+                >
+                  Copy Link
+                </button>
+              </div>
+            </div>
+          )}
 
           <div className="space-y-3">
             {filteredPlayers.map((p) => {
