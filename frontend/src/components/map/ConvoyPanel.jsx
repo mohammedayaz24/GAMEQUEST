@@ -30,7 +30,7 @@ export default function ConvoyPanel({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-400">
-            Proximity Grouping (≤10m)
+            Proximity Grouping (≤30m)
           </p>
           <h2 className="font-display text-lg font-bold text-white">
             Active Convoys ({convoys.length})
@@ -58,7 +58,7 @@ export default function ConvoyPanel({
         <div className="rounded-xl border border-dashed border-white/15 bg-black/25 p-5 text-center text-xs text-slate-400 space-y-1">
           <Users className="h-5 w-5 mx-auto text-slate-500" />
           <p>No active convoys yet.</p>
-          <p>When 2+ players stay within 10m with reliable GPS, a shared vehicle appears here.</p>
+          <p>When 2+ players stay within 30m with reliable GPS, a shared vehicle appears here.</p>
         </div>
       ) : (
         <>

@@ -6,8 +6,8 @@ const {
 } = require('./distanceService');
 const { PARTICIPANTS_ROOM } = require('../utils/constants');
 
-const PROXIMITY_JOIN_METERS = Number(process.env.CONVOY_PROXIMITY_METERS || 10);
-const PROXIMITY_SEPARATE_METERS = Number(process.env.CONVOY_HYSTERESIS_METERS || 18);
+const PROXIMITY_JOIN_METERS = Number(process.env.CONVOY_PROXIMITY_METERS || 30);
+const PROXIMITY_SEPARATE_METERS = Number(process.env.CONVOY_HYSTERESIS_METERS || 40);
 const STABILITY_WINDOW_MS = Number(process.env.CONVOY_STABLE_MS || 5000);
 const MAX_CONVOY_ACCURACY_METERS = 35;
 const STALE_GPS_MS = 30000;
