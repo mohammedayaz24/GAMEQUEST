@@ -1,5 +1,6 @@
 const Player = require('../models/Player');
 const { safeTokenCompare } = require('../middleware/playerSessionMiddleware');
+const { isValidAdminSecret } = require('../middleware/adminMiddleware');
 const { PARTICIPANTS_ROOM, ADMIN_ROOM } = require('../utils/constants');
 const {
   processLocationUpdate,
@@ -15,10 +16,8 @@ const disconnectTimers = new Map();
 async function verifySocketIdentity(auth = {}) {
   const { playerId, sessionToken, adminSecret } = auth;
 
-  if (adminSecret && process.env.ADMIN_SECRET) {
-    if (safeTokenCompare(adminSecret, process.env.ADMIN_SECRET)) {
-      return { role: 'admin', playerId: null };
-    }
+  if (isValidAdminSecret(adminSecret)) {
+    return { role: 'admin', playerId: null };
   }
 
   if (playerId && sessionToken) {

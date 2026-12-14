@@ -1,5 +1,6 @@
 const Player = require('../models/Player');
 const { safeTokenCompare } = require('./playerSessionMiddleware');
+const { isValidAdminSecret } = require('./adminMiddleware');
 
 /**
  * Limits sensitive live location visibility to registered event participants or admin.
@@ -7,7 +8,7 @@ const { safeTokenCompare } = require('./playerSessionMiddleware');
 async function requireParticipantOrAdmin(req, res, next) {
   try {
     const adminSecret = req.headers['x-admin-secret'];
-    if (adminSecret && process.env.ADMIN_SECRET && safeTokenCompare(adminSecret, process.env.ADMIN_SECRET)) {
+    if (isValidAdminSecret(adminSecret)) {
       req.viewerRole = 'admin';
       return next();
     }
